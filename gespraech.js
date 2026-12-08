@@ -112,7 +112,7 @@
         bereit = true; ausgangsRate = m.ausgangsRate || 16000;
         tonAn();
         ton('bereit'); zuhoeren();
-        hinweis('Sag zum Beispiel „Speichere diese Idee“. Der Bildschirm bleibt an, solange das Gespräch läuft.');
+        hinweis('Sag zum Beispiel „Speichere diese Idee“ oder „Leg eine Aufgabe an“. Der Bildschirm bleibt an, solange das Gespräch läuft.');
         break;
       case 'spricht': kiSpricht = true; status('Spricht …'); orb('spricht'); break;
       case 'antwort_ende': kiSpricht = false; if (!spielend.length) { zuhoeren(); } break;
@@ -123,7 +123,8 @@
         if (!kiSpricht) { zuhoeren(); }
         var li = document.createElement('li');
         li.innerHTML = '<svg class="i"><use href="#i-check"/></svg>';
-        li.appendChild(document.createTextNode(m.titel || 'Idee'));
+        var datum = /^\d{4}-\d{2}-\d{2}$/.test(m.faellig_am || '') ? ' · fällig ' + m.faellig_am.slice(8, 10) + '.' + m.faellig_am.slice(5, 7) + '.' : '';
+        li.appendChild(document.createTextNode((m.art === 'aufgabe' ? 'Aufgabe: ' : 'Idee: ') + (m.titel || '') + datum));
         $('talk-saved').appendChild(li);
         if (window.zuruf && window.zuruf.lade) { setTimeout(window.zuruf.lade, 0); }
         break;

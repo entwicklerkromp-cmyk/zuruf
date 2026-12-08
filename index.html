@@ -367,7 +367,7 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
   <button data-go="login">Anmelden</button>
   <button data-go="home" class="on">Start</button>
   <button data-go="record">Sprechen läuft</button>
-  <button data-go="check">Sprechen: Text prüfen</button>
+  <button data-go="check">Diktieren: Text prüfen</button>
   <button data-go="type">Tippen</button>
   <button data-go="detail">Eintrag öffnen</button>
   <button data-go="delete">Löschen-Rückfrage</button>
@@ -420,12 +420,12 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
     </div>
 
     <div class="capture">
-      <button class="btn btn-accent btn-big" type="button" id="b-sprechen"><svg class="i"><use href="#i-mic"/></svg>SPRECHEN</button>
+      <button class="btn btn-accent btn-big" type="button" id="b-sprechen"><svg class="i"><use href="#i-mic"/></svg>DIKTIEREN</button>
       <div class="row">
         <button class="btn btn-main" type="button" id="b-foto"><svg class="i"><use href="#i-cam"/></svg>FOTO</button>
         <button class="btn btn-main" type="button" id="b-tippen"><svg class="i"><use href="#i-pen"/></svg>TIPPEN</button>
       </div>
-      <button class="btn btn-main" type="button" id="b-gespraech" hidden><svg class="i"><use href="#i-talk"/></svg>GESPRÄCH</button>
+      <button class="btn btn-main" type="button" id="b-gespraech" hidden><svg class="i"><use href="#i-talk"/></svg>SPRECHEN</button>
     </div>
 
     <h1 class="h-main">Heute</h1>
@@ -662,7 +662,7 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
 <div class="sheet" id="sh-record" role="dialog" aria-modal="true" aria-label="Aufnahme">
   <div class="wrap rec">
     <div class="grab"></div>
-    <div class="kicker">Sprechen</div>
+    <div class="kicker">Diktieren</div>
     <h2>Ich höre zu …</h2>
     <div class="orb" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></div>
     <div class="orig live" style="margin:0 0 6px"><span id="rec-text">Morgen Herrn Huber das Angebot für die Zeiterfassung</span><span class="caret"></span></div>
@@ -675,13 +675,13 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
 </div>
 
 <!-- ============ KARTE: GESPRÄCH ============ -->
-<div class="sheet" id="sh-talk" role="dialog" aria-modal="true" aria-label="Gespräch">
+<div class="sheet" id="sh-talk" role="dialog" aria-modal="true" aria-label="Sprechen mit KI">
   <div class="wrap rec">
     <div class="grab"></div>
-    <div class="kicker">Gespräch</div>
+    <div class="kicker">Sprechen mit KI</div>
     <h2 id="talk-status" aria-live="polite">Verbinde …</h2>
     <div class="orb still" id="talk-orb" aria-hidden="true"><svg class="i"><use href="#i-talk"/></svg></div>
-    <p class="talk-hint" id="talk-hint">Sag zum Beispiel „Speichere diese Idee“. Der Bildschirm bleibt an, solange das Gespräch läuft.</p>
+    <p class="talk-hint" id="talk-hint">Sag zum Beispiel „Speichere diese Idee“ oder „Leg eine Aufgabe an“. Der Bildschirm bleibt an, solange das Gespräch läuft.</p>
     <p class="talk-hint" id="talk-diag" style="font-size:12px"></p>
     <ul class="talk-saved" id="talk-saved" aria-label="In diesem Gespräch gespeichert"></ul>
     <div class="acts">
@@ -927,8 +927,8 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
   </div>
 </nav>
 
-<script src="vendor/supabase.js?v=20261208145519"></script>
-<script src="config.js?v=20261208145519"></script>
+<script src="vendor/supabase.js?v=20261208150742"></script>
+<script src="config.js?v=20261208150742"></script>
 <script>
 /* Umschalter zwischen den Ansichten. Mit ?vorschau in der Adresse zeigt er Beispieldaten und die Vorschau-Leiste. */
 (function(){
@@ -988,7 +988,7 @@ body[data-state="error"] #s-home .group,body[data-state="empty"] #s-home .group{
   }
 })();
 </script>
-<script src="app.js?v=20261208145519"></script>
-<script src="gespraech.js?v=20261208145519"></script>
+<script src="app.js?v=20261208150742"></script>
+<script src="gespraech.js?v=20261208150742"></script>
 </body>
 </html>
