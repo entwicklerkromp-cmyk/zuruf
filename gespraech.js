@@ -13,6 +13,7 @@
   knopf.hidden = false;
 
   var ws = null, ctx = null, mikro = null, quelle = null, werk = null, stumm = null, wach = null;
+  var ausgang = null, spieler = null;   // Ton läuft über ein Audio-Element (zuverlässiger am Handy als ctx.destination)
   var laeuft = false, bereit = false, vonMirBeendet = false, ausgangsRate = 16000;
   var spielZeit = 0, spielend = [], kiSpricht = false;
 
@@ -36,7 +37,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(0.25, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + f[1]);
-      o.connect(g); g.connect(ctx.destination);
+      o.connect(g); g.connect(ziel());
       o.start(t); o.stop(t + f[1] + 0.02);
       t += f[1] + 0.04;
     });
@@ -51,7 +52,7 @@
     var kanal = buf.getChannelData(0);
     for (var i = 0; i < pcm.length; i++) { kanal[i] = pcm[i] / 0x8000; }
     var q = ctx.createBufferSource();
-    q.buffer = buf; q.connect(ctx.destination);
+    q.buffer = buf; q.connect(ziel());
     var jetzt = ctx.currentTime;
     if (spielZeit < jetzt + 0.03) { spielZeit = jetzt + 0.08; }   // kleiner Puffer gegen Aussetzer
     q.start(spielZeit);
@@ -67,6 +68,21 @@
     spielend = []; spielZeit = 0;
   }
   function zuhoeren() { status('Ich höre zu'); orb('hoert'); }
+  function ziel() { return ausgang || ctx.destination; }
+
+  // ---------- Ton freischalten und prüfen ----------
+  function tonAn() {
+    if (ctx && ctx.state === 'suspended') { ctx.resume().then(diagnose, diagnose); }
+    if (spieler && spieler.paused) { var p = spieler.play(); if (p && p.then) { p.then(diagnose, diagnose); } }
+    diagnose();
+  }
+  function diagnose() {
+    var d = $('talk-diag'); if (!d) { return; }
+    if (!ctx) { d.textContent = ''; return; }
+    var ok = ctx.state === 'running' && (!spieler || !spieler.paused);
+    d.textContent = 'Ton: ' + ctx.state + (spieler ? (spieler.paused ? ' · Wiedergabe angehalten' : ' · Wiedergabe läuft') : '') + ' · ' + ctx.sampleRate + ' Hz';
+    if (!ok && laeuft) { hinweis('Der Ton ist blockiert. Tippe einmal auf den Kreis.'); }
+  }
 
   // ---------- Bildschirm an lassen ----------
   function wachHalten() {
@@ -94,6 +110,7 @@
     switch (m.typ) {
       case 'bereit':
         bereit = true; ausgangsRate = m.ausgangsRate || 16000;
+        tonAn();
         ton('bereit'); zuhoeren();
         hinweis('Sag zum Beispiel „Speichere diese Idee“. Der Bildschirm bleibt an, solange das Gespräch läuft.');
         break;
@@ -134,6 +151,12 @@
     wachHalten();
 
     try { ctx = new AudioContext({ latencyHint: 'interactive' }); } catch (e) { return aufraeumen('Ton lässt sich nicht starten.'); }
+    // Wiedergabe über ein Audio-Element; play() muss noch innerhalb des Tipps passieren.
+    try {
+      ausgang = ctx.createMediaStreamDestination();
+      spieler = new Audio(); spieler.autoplay = true; spieler.srcObject = ausgang.stream;
+    } catch (e) { ausgang = null; spieler = null; }
+    tonAn();
     var version = (document.querySelector('script[src^="gespraech.js"]') || {}).src || '';
     var v = (version.split('?')[1] || '');
     Promise.all([
@@ -147,11 +170,11 @@
       stumm = ctx.createGain(); stumm.gain.value = 0;
       quelle.connect(werk); werk.connect(stumm); stumm.connect(ctx.destination);
       werk.port.onmessage = function (e) { if (bereit && ws && ws.readyState === 1) { ws.send(e.data); } };
+      tonAn();
       verbinde(sitzung.access_token);
     }, function (err) {
       aufraeumen(err && err.name === 'NotAllowedError' ? 'Mikrofon nicht erlaubt. Bitte in den Browser-Einstellungen freigeben.' : 'Mikrofon lässt sich nicht öffnen.');
     });
-    if (ctx.state === 'suspended') { ctx.resume(); }
   }
 
   function verbinde(token) {
@@ -178,6 +201,8 @@
     var c = ctx; ctx = null;
     if (c) { setTimeout(function () { try { c.close(); } catch (e) { /* egal */ } }, text ? 900 : 0); }   // Ton "weg" noch ausspielen
     if (wach) { try { wach.release(); } catch (e) { /* egal */ } wach = null; }
+    var sp = spieler; spieler = null; ausgang = null;
+    if (sp) { setTimeout(function () { try { sp.pause(); sp.srcObject = null; } catch (e) { /* egal */ } }, text ? 900 : 0); }
     orb('still');
     if (text) {
       status('Gespräch beendet'); hinweis(text);
@@ -192,6 +217,7 @@
     zeige('home');
   });
   $('b-talk-again').addEventListener('click', function () { starte(); });
+  $('talk-orb').addEventListener('click', function () { if (laeuft) { tonAn(); ton('bereit'); } });
 
   // Ansicht geschlossen (Escape, Zurück): Gespräch sicher beenden, damit das Mikrofon nicht weiterläuft.
   new MutationObserver(function () {
