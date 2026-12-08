@@ -677,6 +677,7 @@
     else if (e.faellig_am) { meta.appendChild(el('span', null, faelligText(e.faellig_am))); }
     else { var tg = tagWien(e.angelegt_am); meta.appendChild(el('span', null, tg === heute() ? ZEIT_FMT.format(new Date(e.angelegt_am)) : kurzDatum(tg))); }
     if (e.quelle === 'foto') { meta.appendChild(el('span', null, 'Foto')); }
+    if (e.quelle === 'gespraech') { meta.appendChild(el('span', null, 'Gespräch')); }
     if (e.ohne_vorschlag) { meta.appendChild(el('span', 'tag', 'ohne Vorschlag')); }
     body.appendChild(meta);
     if (e.ergebnis) { body.appendChild(el('div', 'e-note', e.ergebnis)); }
@@ -763,7 +764,8 @@
     var s = document.body.dataset.screen; zurueckAnsicht = (s === 'home' || s === 'all') ? s : 'home';
     offenerEintrag = id;
     $('d-kicker').textContent = ARTEN_NAME[e.art];
-    var q = e.quelle === 'sprechen' ? 'Gesprochen' : e.quelle === 'foto' ? 'Foto' : 'Getippt';
+    var q = e.quelle === 'sprechen' ? 'Gesprochen' : e.quelle === 'foto' ? 'Foto' : e.quelle === 'gespraech' ? 'Gespräch' : 'Getippt';
+    $('d-text-lbl').textContent = e.quelle === 'gespraech' ? 'Zusammenfassung aus Gespräch (KI, kein Wortlaut)' : 'Dein Originaltext';
     $('d-meta').textContent = q + ' · ' + kurzDatum(tagWien(e.angelegt_am)) + ', ' + ZEIT_FMT.format(new Date(e.angelegt_am));
     $('titel3').value = e.titel || ''; setzeArt($('d-tiles'), e.art); $('faellig3').value = e.faellig_am || '';
     $('d-sw').setAttribute('aria-checked', e.status === 'erledigt' ? 'true' : 'false');
